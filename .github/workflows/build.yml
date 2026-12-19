@@ -6,7 +6,9 @@ jobs:
     container: ps2dev/ps2dev:latest
     steps:
       - uses: actions/checkout@v4
-      - run: make
+      - run: |
+          command -v make || apk add --no-cache make || (apt-get update && apt-get install -y make)
+          make
       - uses: actions/upload-artifact@v4
         with:
           name: NBCHASE
