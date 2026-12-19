@@ -19,8 +19,16 @@ jobs:
           EOF
       - name: Compilar
         run: |
-          docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c 'apk add --no-cache make >/dev/null; G=$(dirname $(dirname $(find /usr/local/ps2dev -name gsKit.h | head -n1))); echo GSKIT=$G; make GSKIT=$G'
+          docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c 'apk add --no-cache make >/dev/null; G=$(dirname $(dirname $(find /usr/local/ps2dev -name gsKit.h | head -n1))); make GSKIT=$G'
+      - name: Criar ISO
+        run: |
+          sudo apt-get update -y >/dev/null
+          sudo apt-get install -y genisoimage >/dev/null
+          mkdir iso
+          cp NBCHASE.ELF iso/
+          printf 'BOOT2 = cdrom0:\\NBCHASE.ELF;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n' > iso/SYSTEM.CNF
+          genisoimage -iso-level 1 -V NBCHASE -o SLUS_000.01.NotebookChase.iso iso
       - uses: actions/upload-artifact@v4
         with:
           name: NBCHASE
-          path: NBCHASE.ELF
+          path: SLUS_000.01.NotebookChase.iso
