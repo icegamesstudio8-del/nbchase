@@ -5,7 +5,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c "apk add --no-cache make && make"
+      - name: Criar Makefile
+        run: |
+          cat > Makefile <<'EOF'
+          EE_BIN = NBCHASE.ELF
+          EE_OBJS = main.o
+          EE_CFLAGS += -I$(GSKIT)/include -Os -ffast-math -ffunction-sections -fdata-sections
+          EE_LDFLAGS += -Wl,--gc-sections -s
+          EE_LIBS = -L$(GSKIT)/lib -lgskit -ldmakit -lpad -lm -lc -lkernel
+          all: $(EE_BIN)
+          include $(PS2SDK)/samples/Makefile.pref
+          include $(PS2SDK)/samples/Makefile.eeglobal
+          EOF
+      - name: Compilar
+        run: |
+          docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c 'apk add --no-cache make >/dev/null; G=$(dirname $(dirname $(find /usr/local/ps2dev -name gsKit.h | head -n1))); echo GSKIT=$G; make GSKIT=$G'
       - uses: actions/upload-artifact@v4
         with:
           name: NBCHASE
