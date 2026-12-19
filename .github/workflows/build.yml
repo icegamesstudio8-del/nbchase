@@ -3,12 +3,9 @@ on: [push, workflow_dispatch]
 jobs:
   b:
     runs-on: ubuntu-latest
-    container: ps2dev/ps2dev:latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          command -v make || apk add --no-cache make || (apt-get update && apt-get install -y make)
-          make
+      - run: docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c "make"
       - uses: actions/upload-artifact@v4
         with:
           name: NBCHASE
